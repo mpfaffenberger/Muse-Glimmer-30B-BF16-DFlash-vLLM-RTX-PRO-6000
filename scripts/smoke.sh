@@ -19,9 +19,12 @@ response="$(curl --fail --silent --show-error --max-time 180 \
   -H 'Content-Type: application/json' \
   -d "$(jq -nc --arg model "${model}" '{
     model: $model,
-    messages: [{role: "user", content: "Reply with exactly GLIMMER_OK."}],
+    messages: [
+      {role: "system", content: "You are concise. Reasoning strength: low."},
+      {role: "user", content: "Reply with exactly GLIMMER_OK."}
+    ],
     temperature: 0,
-    max_tokens: 64
+    max_tokens: 256
   }')")"
 content="$(jq -r '.choices[0].message.content // empty' <<<"${response}")"
 [[ "${content}" == *GLIMMER_OK* ]] || {

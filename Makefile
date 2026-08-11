@@ -14,7 +14,7 @@ prepare:
 pull:
 	./scripts/pull.sh
 
-start: bootstrap
+start:
 	./scripts/start.sh
 
 stop:

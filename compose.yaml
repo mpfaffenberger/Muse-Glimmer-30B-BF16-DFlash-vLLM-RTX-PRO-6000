@@ -9,7 +9,6 @@ services:
       - label=disable
     devices:
       - nvidia.com/gpu=all
-    shm_size: 16g
     ports:
       - ${HOST_PORT:-8000}:8000
     networks:
@@ -20,13 +19,11 @@ services:
       VLLM_USE_FLASHINFER_SAMPLER: "0"
     volumes:
       - ${MODELS_ROOT:-/var/home/bazzite/models}:/models:ro
-      - ./reference-repos/vllm-pr-51655/vllm/model_executor/models/registry.py:/opt/venv/lib/python3.12/site-packages/vllm/model_executor/models/registry.py:ro
-      - ./reference-repos/vllm-pr-51655/vllm/model_executor/models/interfaces.py:/opt/venv/lib/python3.12/site-packages/vllm/model_executor/models/interfaces.py:ro
-      - ./reference-repos/vllm-pr-51655/vllm/model_executor/models/qwen3_dflash.py:/opt/venv/lib/python3.12/site-packages/vllm/model_executor/models/qwen3_dflash.py:ro
-      - ./reference-repos/vllm-pr-51655/vllm/v1/worker/gpu/spec_decode/dflash/utils.py:/opt/venv/lib/python3.12/site-packages/vllm/v1/worker/gpu/spec_decode/dflash/utils.py:ro
-      - ./reference-repos/vllm-pr-51655/vllm/transformers_utils/config.py:/opt/venv/lib/python3.12/site-packages/vllm/transformers_utils/config.py:ro
-      - ./reference-repos/vllm-pr-51655/vllm/transformers_utils/configs/__init__.py:/opt/venv/lib/python3.12/site-packages/vllm/transformers_utils/configs/__init__.py:ro
-      - ./reference-repos/vllm-pr-51655/vllm/transformers_utils/configs/muse_glimmer.py:/opt/venv/lib/python3.12/site-packages/vllm/transformers_utils/configs/muse_glimmer.py:ro
+      - ./.runtime/overlays/registry.py:/opt/venv/lib/python3.12/site-packages/vllm/model_executor/models/registry.py:ro
+      - ./.runtime/overlays/interfaces.py:/opt/venv/lib/python3.12/site-packages/vllm/model_executor/models/interfaces.py:ro
+      - ./.runtime/overlays/qwen3_dflash.py:/opt/venv/lib/python3.12/site-packages/vllm/model_executor/models/qwen3_dflash.py:ro
+      - ./.runtime/overlays/dflash-utils.py:/opt/venv/lib/python3.12/site-packages/vllm/v1/worker/gpu/spec_decode/dflash/utils.py:ro
+      - ./.runtime/overlays/assistant-config.json:${MUSE_DRAFT_MODEL_PATH:-/models/Muse-Glimmer-30B-assistant}/config.json:ro
     command:
       - vllm
       - serve

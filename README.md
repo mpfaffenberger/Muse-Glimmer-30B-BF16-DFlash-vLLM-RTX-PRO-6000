@@ -14,7 +14,7 @@
 - Optional Muse DFlash assistant with 16-token speculative blocks.
 - Muse reasoning and automatic tool-call parsers.
 - A CUDA 13.2 b12x image pinned by immutable digest.
-- Muse support overlays pinned to the exact head of vLLM PR #51655.
+- Minimal Muse compatibility overlays generated from the pinned image.
 - Health, static validation, status, logs, and functional smoke commands.
 - Backward-compatible endpoint `http://qwen36-27b:8000/v1` for containers on
   the existing `homelab-public` network.
@@ -25,10 +25,11 @@ not sworn testimony about which transformer lives inside the box.
 
 ## Status
 
-Muse support is not merged into upstream vLLM at the pinned revision. This
-recipe therefore overlays seven source files from PR #51655 into the qualified
-runtime container. Remove those mounts only after the image contains equivalent
-native support and the smoke test passes.
+The image contains native Muse target, assistant, reasoning, and tool-parser
+support, but predates four DFlash compatibility fixes from vLLM PR #51655.
+The bootstrap derives image-matched files from the pinned image and applies only
+those fail-closed edits; it does not replace b12x modules with incompatible
+upstream copies.
 
 ## Hardware
 
@@ -73,10 +74,10 @@ cd Muse-Glimmer-30B-BF16-DFlash-vLLM-RTX-PRO-6000
 cp .env.example .env
 $EDITOR .env
 
-make bootstrap
 make validate
 make prepare  # downloads the official DFlash assistant if it is missing
 make pull
+make bootstrap
 make start
 make logs
 ```
@@ -160,7 +161,7 @@ provider. The included Make targets deliberately use direct `podman run`, so
 ## Operations
 
 ```bash
-make bootstrap  # fetch exact PR overlay commit
+make bootstrap  # derive and patch overlays from the pinned image
 make validate   # syntax, pins, optional Compose, and network validation
 make prepare    # download meta-models/Muse-Glimmer-30B-assistant
 make pull       # pull the pinned runtime image
@@ -184,15 +185,23 @@ The image reports CUDA 13.2, Torch 2.12 `cu132`, Transformers 5.15, NCCL
 2.30.4, and a Blackwell b12x vLLM stack. It is pinned by digest rather than a
 mutable tag.
 
-### Muse overlays
+### Muse compatibility overlays
 
-- Upstream PR: <https://github.com/vllm-project/vllm/pull/51655>
-- Source fork: <https://github.com/xianbaoqian/vllm>
-- Commit: `99a10304dce8945119bd0b1a072297803c52a749`
+The fixes are derived from vLLM PR
+[#51655](https://github.com/vllm-project/vllm/pull/51655), but raw PR files are
+not mounted because their upstream base is incompatible with this custom b12x
+image. `scripts/bootstrap-overlays.sh` instead extracts the exact image files
+and applies assertion-guarded edits for:
 
-`scripts/bootstrap-overlays.sh` checks out that exact commit detached and
-refuses to overwrite a dirty checkout. Compose mounts only the seven files
-required by the known deployment.
+- the rewritten `DFlashMuseGlimmerAssistantModel` registry alias;
+- multimodal Eagle auxiliary-layer unwrapping;
+- official assistant `encoder.fc` and norm weight-name mapping;
+- multimodal DFlash target sharing; and
+- assistant vocabulary/sliding-window defaults in a runtime-only config.
+
+Generated files live under ignored `.runtime/overlays/`. Every replacement
+must match exactly once, so an image update fails closed until the compatibility
+edits are reviewed again.
 
 ## Why not host networking?
 
@@ -225,7 +234,7 @@ the target model and hope DFlash appreciates the gesture.
 
 ### Server healthy but responses are empty or junk
 
-Run `make smoke` and inspect `make logs`. Confirm the PR overlays are mounted
+Run `make smoke` and inspect `make logs`. Confirm the generated overlays are mounted
 and the logs resolve a native Muse architecture/parser path. The generic
 `TransformersMultiModalForCausalLM` fallback was observed to load weights but
 produce unusable output, so it is explicitly not considered supported here.
