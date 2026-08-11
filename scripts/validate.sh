@@ -21,6 +21,8 @@ required = (
     '"method":"dflash"',
     "qwen36-27b",
     "homelab-public",
+    "VLLM_ALLOW_LONG_MAX_MODEL_LEN",
+    "262144",
 )
 missing = [item for item in required if item not in compose]
 if missing:
@@ -37,6 +39,8 @@ if missing:
     raise SystemExit(f"bootstrap is missing compatibility fixes: {missing}")
 if "SERVED_MODEL_NAME=qwen3.6-27b" not in env:
     raise SystemExit("legacy served-model compatibility alias is missing")
+if "MAX_MODEL_LEN=262144" not in env or "VLLM_ALLOW_LONG_MAX_MODEL_LEN=1" not in env:
+    raise SystemExit("256K context defaults are missing")
 PY
 
 if command -v podman >/dev/null; then
