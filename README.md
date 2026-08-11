@@ -144,10 +144,15 @@ Copy `.env.example` to `.env`. Important settings:
 | `MODELS_ROOT` | `/var/home/bazzite/models` | Host model directory |
 | `MUSE_MODEL_PATH` | `/models/Muse-Glimmer-30B` | Target path in container |
 | `MUSE_DRAFT_MODEL_PATH` | `/models/Muse-Glimmer-30B-assistant` | DFlash path in container |
-| `MAX_MODEL_LEN` | `131072` | Maximum accepted context |
+| `MAX_MODEL_LEN` | `262144` | Maximum accepted context |
 | `MAX_NUM_SEQS` | `8` | Scheduler concurrency ceiling |
 | `GPU_MEMORY_UTILIZATION` | `0.94` | vLLM memory reservation target |
 | `DFLASH_SPEC_TOKENS` | `16` | Proposed tokens per draft block |
+
+The 262,144-token serving ceiling exceeds the checkpoint's declared 131,072
+positions, so the runtime explicitly sets `VLLM_ALLOW_LONG_MAX_MODEL_LEN=1`.
+This raises the accepted request limit; validate quality on your actual long
+contexts rather than assuming positional extrapolation is free magic.
 
 Do not casually increase the memory fraction while another CUDA workload is
 resident. OOM is not a benchmark result.

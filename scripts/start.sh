@@ -40,6 +40,7 @@ command=(
   --env HF_HUB_OFFLINE=1
   --env TRANSFORMERS_OFFLINE=1
   --env VLLM_USE_FLASHINFER_SAMPLER=0
+  --env "VLLM_ALLOW_LONG_MAX_MODEL_LEN=${VLLM_ALLOW_LONG_MAX_MODEL_LEN:-1}"
   --volume "${MODELS}:/models:ro"
   --volume "${REGISTRY_OVERLAY}:/opt/venv/lib/python3.12/site-packages/vllm/model_executor/models/registry.py:ro"
   --volume "${INTERFACES_OVERLAY}:/opt/venv/lib/python3.12/site-packages/vllm/model_executor/models/interfaces.py:ro"
@@ -52,7 +53,7 @@ command=(
   --host 0.0.0.0
   --port 8000
   --attention-backend "${ATTENTION_BACKEND:-FLASHINFER}"
-  --max-model-len "${MAX_MODEL_LEN:-131072}"
+  --max-model-len "${MAX_MODEL_LEN:-262144}"
   --max-num-seqs "${MAX_NUM_SEQS:-8}"
   --gpu-memory-utilization "${GPU_MEMORY_UTILIZATION:-0.94}"
   --enable-auto-tool-choice

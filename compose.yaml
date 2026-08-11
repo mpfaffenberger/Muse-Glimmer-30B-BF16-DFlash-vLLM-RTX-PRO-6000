@@ -17,6 +17,7 @@ services:
       HF_HUB_OFFLINE: "1"
       TRANSFORMERS_OFFLINE: "1"
       VLLM_USE_FLASHINFER_SAMPLER: "0"
+      VLLM_ALLOW_LONG_MAX_MODEL_LEN: "1"
     volumes:
       - ${MODELS_ROOT:-/var/home/bazzite/models}:/models:ro
       - ./.runtime/overlays/registry.py:/opt/venv/lib/python3.12/site-packages/vllm/model_executor/models/registry.py:ro
@@ -37,7 +38,7 @@ services:
       - --attention-backend
       - ${ATTENTION_BACKEND:-FLASHINFER}
       - --max-model-len
-      - ${MAX_MODEL_LEN:-131072}
+      - ${MAX_MODEL_LEN:-262144}
       - --max-num-seqs
       - ${MAX_NUM_SEQS:-8}
       - --gpu-memory-utilization
