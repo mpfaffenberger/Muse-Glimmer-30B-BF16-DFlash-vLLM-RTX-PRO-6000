@@ -15,7 +15,7 @@ compose = Path("compose.yaml").read_text()
 env = Path(".env.example").read_text()
 required = (
     "sha256:e5d90749f576f0774c1b09a1e3f38b7eabad30721027576ce0bffd37a4de1a26",
-    "reference-repos/vllm-pr-51655",
+    ".runtime/overlays",
     "--tool-call-parser",
     "muse_glimmer",
     '"method":"dflash"',
@@ -25,10 +25,16 @@ required = (
 missing = [item for item in required if item not in compose]
 if missing:
     raise SystemExit(f"compose.yaml is missing required pins/settings: {missing}")
-if "99a10304dce8945119bd0b1a072297803c52a749" not in Path(
-    "scripts/bootstrap-overlays.sh"
-).read_text():
-    raise SystemExit("Muse PR overlay commit is not pinned")
+bootstrap = Path("scripts/bootstrap-overlays.sh").read_text()
+compatibility_anchors = (
+    "DFlashMuseGlimmerAssistantModel",
+    "encoder.output_norm_enc.",
+    'getattr(target_language_model, "model", target_language_model)',
+    'config["vocab_size"] = 202048',
+)
+missing = [item for item in compatibility_anchors if item not in bootstrap]
+if missing:
+    raise SystemExit(f"bootstrap is missing compatibility fixes: {missing}")
 if "SERVED_MODEL_NAME=qwen3.6-27b" not in env:
     raise SystemExit("legacy served-model compatibility alias is missing")
 PY

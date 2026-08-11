@@ -17,10 +17,15 @@ readonly MODELS="${MODELS_ROOT:-/var/home/bazzite/models}"
 readonly TARGET="${MUSE_MODEL_PATH:-/models/Muse-Glimmer-30B}"
 readonly DRAFT="${MUSE_DRAFT_MODEL_PATH:-/models/Muse-Glimmer-30B-assistant}"
 readonly SERVED_NAME="${SERVED_MODEL_NAME:-qwen3.6-27b}"
-readonly OVERLAYS="${ROOT}/reference-repos/vllm-pr-51655"
+readonly REGISTRY_OVERLAY="${ROOT}/.runtime/overlays/registry.py"
+readonly INTERFACES_OVERLAY="${ROOT}/.runtime/overlays/interfaces.py"
+readonly ASSISTANT_CONFIG_OVERLAY="${ROOT}/.runtime/overlays/assistant-config.json"
+readonly DFLASH_OVERLAY="${ROOT}/.runtime/overlays/qwen3_dflash.py"
+readonly DFLASH_UTILS_OVERLAY="${ROOT}/.runtime/overlays/dflash-utils.py"
 readonly SPEC_CONFIG="{\"model\":\"${DRAFT}\",\"method\":\"dflash\",\"num_speculative_tokens\":${DFLASH_SPEC_TOKENS:-16},\"draft_sample_method\":\"${DFLASH_SAMPLE_METHOD:-probabilistic}\"}"
 
 CHECK_MODELS=1 "${ROOT}/scripts/validate.sh"
+"${ROOT}/scripts/bootstrap-overlays.sh"
 
 command=(
   podman run --detach --replace
@@ -31,19 +36,16 @@ command=(
   --security-opt label=disable
   --device nvidia.com/gpu=all
   --ipc host
-  --shm-size 16g
   --publish "${HOST_PORT:-8000}:8000"
   --env HF_HUB_OFFLINE=1
   --env TRANSFORMERS_OFFLINE=1
   --env VLLM_USE_FLASHINFER_SAMPLER=0
   --volume "${MODELS}:/models:ro"
-  --volume "${OVERLAYS}/vllm/model_executor/models/registry.py:/opt/venv/lib/python3.12/site-packages/vllm/model_executor/models/registry.py:ro"
-  --volume "${OVERLAYS}/vllm/model_executor/models/interfaces.py:/opt/venv/lib/python3.12/site-packages/vllm/model_executor/models/interfaces.py:ro"
-  --volume "${OVERLAYS}/vllm/model_executor/models/qwen3_dflash.py:/opt/venv/lib/python3.12/site-packages/vllm/model_executor/models/qwen3_dflash.py:ro"
-  --volume "${OVERLAYS}/vllm/v1/worker/gpu/spec_decode/dflash/utils.py:/opt/venv/lib/python3.12/site-packages/vllm/v1/worker/gpu/spec_decode/dflash/utils.py:ro"
-  --volume "${OVERLAYS}/vllm/transformers_utils/config.py:/opt/venv/lib/python3.12/site-packages/vllm/transformers_utils/config.py:ro"
-  --volume "${OVERLAYS}/vllm/transformers_utils/configs/__init__.py:/opt/venv/lib/python3.12/site-packages/vllm/transformers_utils/configs/__init__.py:ro"
-  --volume "${OVERLAYS}/vllm/transformers_utils/configs/muse_glimmer.py:/opt/venv/lib/python3.12/site-packages/vllm/transformers_utils/configs/muse_glimmer.py:ro"
+  --volume "${REGISTRY_OVERLAY}:/opt/venv/lib/python3.12/site-packages/vllm/model_executor/models/registry.py:ro"
+  --volume "${INTERFACES_OVERLAY}:/opt/venv/lib/python3.12/site-packages/vllm/model_executor/models/interfaces.py:ro"
+  --volume "${ASSISTANT_CONFIG_OVERLAY}:${DRAFT}/config.json:ro"
+  --volume "${DFLASH_OVERLAY}:/opt/venv/lib/python3.12/site-packages/vllm/model_executor/models/qwen3_dflash.py:ro"
+  --volume "${DFLASH_UTILS_OVERLAY}:/opt/venv/lib/python3.12/site-packages/vllm/v1/worker/gpu/spec_decode/dflash/utils.py:ro"
   "${IMAGE}"
   vllm serve "${TARGET}"
   --served-model-name "${SERVED_NAME}"
