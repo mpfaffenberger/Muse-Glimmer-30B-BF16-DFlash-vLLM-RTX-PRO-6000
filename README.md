@@ -5,7 +5,7 @@
 
 [![Hardware](https://img.shields.io/badge/hardware-RTX_PRO_6000_Blackwell-76B900)](#hardware)
 [![vLLM](https://img.shields.io/badge/vLLM-PR_%2351655-blue)](#runtime-provenance)
-[![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
 
 ## What you get
 
@@ -260,5 +260,5 @@ container receives the NVIDIA CDI GPU device but not the Podman socket.
 ## Credits and license
 
 See [CREDITS.md](CREDITS.md) for model, runtime, patch, and structural
-provenance. Repository-authored scripts and documentation are MIT licensed.
+provenance. Repository-authored scripts and documentation are MITNC-1.0 licensed.
 Upstream components retain their respective licenses.
